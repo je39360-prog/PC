@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>PC 설치팀 공유방</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b1120;
+    --bg-2: #0f172a;
+    --surface: rgba(255,255,255,.045);
+    --surface-strong: rgba(255,255,255,.08);
+    --border: rgba(255,255,255,.1);
+    --border-soft: rgba(255,255,255,.06);
+    --text: #e2e8f0;
+    --text-2: #94a3b8;
+    --text-3: #64748b;
+    --gold: #d4af37;
+    --gold-2: #f5d26b;
+    --gold-grad: linear-gradient(135deg, #f5d26b 0%, #d4af37 45%, #a8812a 100%);
+    --radius: 16px;
+    --radius-lg: 24px;
+    --shadow: 0 20px 60px rgba(0,0,0,.45);
+    --shadow-sm: 0 8px 24px rgba(0,0,0,.3);
+    --ease: cubic-bezier(.4,0,.2,1);
+    --font: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    -webkit-tap-highlight-color: transparent;
+    -webkit-font-smoothing: antialiased;
+  }
+  button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+  input, textarea { font-family: inherit; }
+  .hidden { display: none !important; }
+
+  .screen { min-height: 100vh; }
+
+  /* ────────────────────────────── 로그인 화면 ────────────────────────────── */
+  .login-screen {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 20px 48px;
+    background:
+      radial-gradient(1200px 600px at 50% -10%, rgba(56,130,246,.22), transparent 60%),
+      radial-gradient(900px 500px at 85% 110%, rgba(212,175,55,.12), transparent 55%),
+      linear-gradient(180deg, #0b1220 0%, #0a0f1c 60%, #070b14 100%);
+    overflow: hidden;
+  }
+  .login-screen::before {
+    content: '';
+    position: absolute; inset: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,.045) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.045) 1px, transparent 1px);
+    background-size: 52px 52px;
+    mask-image: radial-gradient(900px 600px at 50% 0%, #000 0%, transparent 75%);
+    -webkit-mask-image: radial-gradient(900px 600px at 50% 0%, #000 0%, transparent 75%);
+  }
+  .orb { position: absolute; border-radius: 50%; filter: blur(70px); opacity: .5; pointer-events: none; }
+  .orb-1 { width: 340px; height: 340px; top: -90px; right: -60px; background: #1d4ed8; }
+  .orb-2 { width: 280px; height: 280px; top: 60px; left: -90px; background: #312e81; opacity: .6; }
+  .orb-3 { width: 200px; height: 200px; bottom: 20px; right: 20px; background: #92400e; opacity: .3; }
+
+  /* 메인 히어로 (메인 이미지) */
+  .hero {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    margin-top: clamp(24px, 6vh, 64px);
+    padding: clamp(40px, 8vw, 72px) 24px 64px;
+    text-align: center;
+    border: 1px solid var(--border);
+    border-radius: 28px;
+    background:
+      radial-gradient(600px 320px at 50% 0%, rgba(212,175,55,.16), transparent 60%),
+      radial-gradient(420px 300px at 15% 100%, rgba(59,130,246,.18), transparent 55%),
+      radial-gradient(420px 300px at 85% 100%, rgba(139,92,246,.14), transparent 55%),
+      linear-gradient(160deg, rgba(30,41,59,.85), rgba(15,23,42,.95));
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 36px 36px;
+    opacity: .5;
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 40%, rgba(255,255,255,.08) 45%, transparent 52%);
+    animation: sheen 7s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes sheen {
+    0%, 100% { transform: translateX(-30%); opacity: 0; }
+    50% { transform: translateX(30%); opacity: 1; }
+  }
+  .hero-topline {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .18em;
+    color: var(--gold-2);
+    background: rgba(212,175,55,.1);
+    border: 1px solid rgba(212,175,55,.35);
+    border-radius: 999px;
+    text-transform: uppercase;
+  }
+  .hero-topline::before, .hero-topline::after {
+    content: '';
+    width: 22px; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(212,175,55,.7));
+  }
+  .hero-topline::after { transform: scaleX(-1); }
+  .hero-logo {
+    position: relative;
+    width: 96px; height: 96px;
+    margin: 26px auto 18px;
+    display: grid; place-items: center;
+  }
+  .hero-logo svg { width: 100%; height: 100%; filter: drop-shadow(0 6px 18px rgba(212,175,55,.35)); }
+  .hero-title {
+    position: relative;
+    font-size: clamp(30px, 7vw, 44px);
+    font-weight: 900;
+    letter-spacing: -.02em;
+    line-height: 1.15;
+    background: linear-gradient(180deg, #fff 0%, #cbd5e1 100%);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-title .gold {
+    background: var(--gold-grad);
+    -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    display: inline-block;
+  }
+  .hero-sub {
+    position: relative;
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-2);
+    letter-spacing: .04em;
+  }
+  .hero-meta {
+    position: relative;
+    margin-top: 22px;
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .hero-meta span {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-size: 12px; font-weight: 600; color: var(--text-2);
+    padding: 6px 12px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+  }
+  .hero-meta svg { width: 13px; height: 13px; stroke: var(--gold); }
+
+  /* 암호 카드 */
+  .login-card {
+    position: relative;
+    width: 100%;
+    max-width: 560px;
+    margin-top: -30px;
+    z-index: 5;
+    padding: clamp(24px, 5vw, 34px);
+    background: linear-gradient(160deg, rgba(30,41,59,.92), rgba(15,23,42,.96));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(14px);
+  }
+  .login-card-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 20px;
+  }
+  .login-card-head .lock-ico {
+    width: 44px; height: 44px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 12px;
+    background: rgba(212,175,55,.12);
+    border: 1px solid rgba(212,175,55,.3);
+  }
+  .login-card-head .lock-ico svg { width: 20px; height: 20px; stroke: var(--gold); }
+  .login-card-head h2 { font-size: 19px; font-weight: 800; letter-spacing: -.01em; }
+  .login-card-head p { font-size: 12.5px; color: var(--text-3); margin-top: 2px; }
+  .pw-field { position: relative; }
+  .pw-field svg {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    width: 18px; height: 18px; stroke: var(--text-3); pointer-events: none;
+  }
+  .pw-field input {
+    width: 100%;
+    padding: 16px 48px 16px 46px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .35em;
+    color: var(--text);
+    background: rgba(0,0,0,.28);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    outline: none;
+    transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  .pw-field input::placeholder { letter-spacing: .15em; color: var(--text-3); font-weight: 500; }
+  .pw-field input:focus {
+    border-color: rgba(212,175,55,.65);
+    box-shadow: 0 0 0 4px rgba(212,175,55,.14);
+  }
+  .pw-toggle {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    width: 38px; height: 38px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    color: var(--text-3);
+    transition: color .15s;
+  }
+  .pw-toggle:hover { color: var(--text); }
+  .pw-toggle svg { width: 18px; height: 18px; stroke: currentColor; }
+  .login-btn {
+    width: 100%;
+    margin-top: 16px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: .08em;
+    color: #1a1407;
+    background: var(--gold-grad);
+    border-radius: 14px;
+    box-shadow: 0 10px 28px rgba(212,175,55,.28);
+    transition: transform .15s var(--ease), box-shadow .2s var(--ease), filter .2s;
+  }
+  .login-btn:hover { filter: brightness(1.08); box-shadow: 0 14px 34px rgba(212,175,55,.4); }
+  .login-btn:active { transform: translateY(1px) scale(.99); }
+  .login-btn:disabled { opacity: .6; cursor: default; }
+  .login-msg {
+    margin-top: 14px;
+    min-height: 20px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fb7185;
+  }
+  .login-hint {
+    margin-top: 8px;
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--text-3);
+  }
+  .login-hint b { color: var(--text-2); font-weight: 600; }
+  @keyframes shake {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-7px); }
+    40%, 60% { transform: translateX(7px); }
+  }
+  .shake { animation: shake .5s var(--ease); }
+
+  .login-foot {
+    position: relative;
+    margin-top: 26px;
+    font-size: 11px;
+    color: var(--text-3);
+    letter-spacing: .06em;
+  }
+  .login-foot .dot { color: var(--gold); }
+
+  /* ────────────────────────────── 앱 화면 ────────────────────────────── */
+  .app-screen { background: var(--bg); }
+  .app-header {
+    position: sticky; top: 0; z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    background: rgba(11,17,32,.82);
+    backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .app-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+  .app-brand .logo-mini {
+    width: 40px; height: 40px; flex: none;
+    display: grid; place-items: center;
+    background: linear-gradient(150deg, rgba(212,175,55,.2), rgba(212,175,55,.05));
+    border: 1px solid rgba(212,175,55,.35);
+    border-radius: 12px;
+  }
+  .app-brand .logo-mini svg { width: 22px; height: 22px; }
+  .app-brand .brand-text { min-width: 0; }
+  .app-brand .brand-text strong {
+    display: block; font-size: 14.5px; font-weight: 800; white-space: nowrap;
+  }
+  .app-brand .brand-text small {
+    display: block; font-size: 11px; color: var(--text-3); margin-top: 1px;
+  }
+  .logout-btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    flex: none;
+    padding: 9px 14px;
+    font-size: 13px; font-weight: 700;
+    color: var(--text-2);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: color .2s, border-color .2s, background .2s;
+  }
+  .logout-btn:hover { color: #fb7185; border-color: rgba(251,113,133,.4); background: rgba(251,113,133,.08); }
+  .logout-btn svg { width: 16px; height: 16px; stroke: currentColor; }
+  .setting-btn:hover { color: var(--gold); border-color: rgba(212,175,55,.4); background: rgba(212,175,55,.08); }
+
+  .modal-overlay {
+    position: fixed; inset: 0; z-index: 100;
+    display: grid; place-items: center;
+    padding: 20px;
+    background: rgba(5,9,18,.72);
+    backdrop-filter: blur(8px);
+    animation: fadeIn .2s var(--ease);
+  }
+  .modal-box {
+    width: 100%; max-width: 400px;
+    padding: 22px;
+    background: linear-gradient(160deg, #161d31, #10141f);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    animation: popIn .25s var(--ease);
+  }
+  .modal-head { position: relative; display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .modal-head h2 { font-size: 17px; font-weight: 800; }
+  .modal-head p { font-size: 12px; color: var(--text-3); margin-top: 2px; }
+  .modal-close {
+    position: absolute; top: -6px; right: -6px;
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    color: var(--text-3);
+    border-radius: 10px;
+    transition: color .2s, background .2s;
+  }
+  .modal-close:hover { color: var(--text-1); background: rgba(255,255,255,.06); }
+  .modal-close svg { width: 18px; height: 18px; stroke: currentColor; }
+  .modal-box .pw-field { margin-bottom: 10px; }
+  .modal-box .pw-field input { padding: 14px 46px 14px 44px; font-size: 15px; }
+  .modal-box .login-btn { margin-top: 8px; padding: 14px; font-size: 15px; }
+  .modal-cancel {
+    width: 100%; margin-top: 10px;
+    padding: 11px;
+    font-size: 13px; font-weight: 700;
+    color: var(--text-3);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: color .2s, border-color .2s;
+  }
+  .modal-cancel:hover { color: var(--text-2); border-color: rgba(255,255,255,.22); }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes popIn { from { opacity: 0; transform: translateY(14px) scale(.97); } to { opacity: 1; transform: none; } }
+
+  .tabs-wrap {
+    position: sticky; top: 69px; z-index: 30;
+    padding: 12px 16px;
+    background: rgba(11,17,32,.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .tabs {
+    max-width: 880px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .tab {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; gap: 5px;
+    padding: 12px 4px 11px;
+    border-radius: 14px;
+    border: 1px solid transparent;
+    color: var(--text-2);
+    transition: color .2s var(--ease), background .2s var(--ease), border-color .2s;
+  }
+  .tab .tab-ico { width: 22px; height: 22px; }
+  .tab .tab-ico svg { width: 100%; height: 100%; stroke: currentColor; }
+  .tab .tab-name { font-size: 12px; font-weight: 700; letter-spacing: .02em; white-space: nowrap; }
+  .tab .tab-badge {
+    position: absolute; top: 4px; right: calc(50% - 30px);
+    min-width: 17px; height: 17px; padding: 0 4px;
+    display: grid; place-items: center;
+    font-size: 10px; font-weight: 800;
+    background: var(--tc, #f59e0b); color: #fff;
+    border-radius: 999px;
+    transform: scale(0); transition: transform .25s var(--ease);
+  }
+  .tab .tab-badge.show { transform: scale(1); }
+  .tab[data-cat="이슈"]:not(.active) .tab-ico { color: #f87171; }
+  .tab[data-cat="정보"]:not(.active) .tab-ico { color: #60a5fa; }
+  .tab[data-cat="교육"]:not(.active) .tab-ico { color: #34d399; }
+  .tab[data-cat="전달사항"]:not(.active) .tab-ico { color: #fbbf24; }
+  .tab.active {
+    color: #fff;
+    background: linear-gradient(180deg, rgba(255,255,255,.09), rgba(255,255,255,.03));
+    border-color: var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .tab.active::before {
+    content: '';
+    position: absolute; left: 20%; right: 20%; bottom: 5px; height: 2px;
+    border-radius: 2px;
+    background: var(--tc, var(--gold));
+    box-shadow: 0 0 12px var(--tc, var(--gold));
+  }
+
+  .main { max-width: 880px; margin: 0 auto; padding: 24px 16px 60px; }
+
+  .cat-head { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .cat-head .cat-ico {
+    width: 52px; height: 52px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 16px;
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    box-shadow: 0 10px 26px var(--c-glow);
+  }
+  .cat-head .cat-ico svg { width: 26px; height: 26px; stroke: var(--c); filter: drop-shadow(0 2px 8px var(--c-glow)); }
+  .cat-head .cat-titles { min-width: 0; }
+  .cat-head .cat-titles h1 { font-size: 24px; font-weight: 900; letter-spacing: -.02em; }
+  .cat-head .cat-titles p { font-size: 13px; color: var(--text-3); margin-top: 3px; }
+  .cat-count {
+    margin-left: auto; flex: none;
+    font-size: 12.5px; font-weight: 700; color: var(--text-2);
+    padding: 7px 13px;
+    background: var(--surface);
+    border: 1px solid var(--border-soft);
+    border-radius: 999px;
+  }
+  .cat-count b { color: var(--c); }
+
+  /* 글 작성 폼 */
+  .write-form {
+    display: none;
+    margin-bottom: 20px;
+    padding: 20px;
+    background: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .write-form.open { display: block; animation: slideDown .3s var(--ease); }
+  @keyframes slideDown { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: none; } }
+  .wf-row { display: flex; gap: 10px; }
+  .wf-field { flex: 1; }
+  .wf-field + .wf-field { max-width: 220px; }
+  .wf-field label {
+    display: block; font-size: 11.5px; font-weight: 700; color: var(--text-3);
+    margin-bottom: 6px; letter-spacing: .05em;
+  }
+  .wf-field input, .write-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    font-size: 14.5px;
+    color: var(--text);
+    background: rgba(0,0,0,.28);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    outline: none;
+    resize: vertical;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .wf-field input:focus, .write-form textarea:focus {
+    border-color: var(--c, var(--gold));
+    box-shadow: 0 0 0 4px var(--c-glow);
+  }
+  .write-form textarea {
+    margin-top: 10px;
+    min-height: 92px;
+    line-height: 1.55;
+  }
+  .wf-actions { display: flex; gap: 10px; margin-top: 12px; }
+  .wf-actions button {
+    flex: 1;
+    padding: 13px;
+    font-size: 14.5px; font-weight: 800;
+    border-radius: 12px;
+    transition: filter .2s, transform .15s var(--ease), background .2s;
+  }
+  .wf-actions button:active { transform: scale(.99); }
+  .wf-submit {
+    color: #fff;
+    background: linear-gradient(135deg, var(--c), var(--c-dark));
+    box-shadow: 0 10px 26px var(--c-glow);
+  }
+  .wf-submit:hover { filter: brightness(1.1); }
+  .wf-cancel { color: var(--text-2); background: var(--surface-strong); border: 1px solid var(--border); }
+  .wf-cancel:hover { color: var(--text); }
+  .wf-msg { margin-top: 10px; font-size: 12.5px; font-weight: 600; color: #fb7185; min-height: 0; }
+
+  .write-toggle {
+    width: 100%;
+    margin-bottom: 20px;
+    padding: 15px;
+    display: flex; align-items: center; justify-content: center; gap: 9px;
+    font-size: 14.5px; font-weight: 800;
+    color: var(--c, var(--gold));
+    background: var(--c-bg);
+    border: 1.5px dashed var(--c-border);
+    border-radius: 14px;
+    transition: background .2s, border-color .2s;
+  }
+  .write-toggle:hover { background: var(--c-glow); }
+  .write-toggle svg { width: 17px; height: 17px; stroke: currentColor; }
+  .write-toggle.open svg { transform: rotate(45deg); transition: transform .25s var(--ease); }
+
+  /* 글 목록 */
+  .post-list { display: flex; flex-direction: column; gap: 14px; }
+  .empty {
+    padding: 52px 20px;
+    text-align: center;
+    color: var(--text-3);
+    border: 1.5px dashed var(--border);
+    border-radius: var(--radius-lg);
+  }
+  .empty svg { width: 44px; height: 44px; stroke: var(--text-3); opacity: .55; margin-bottom: 12px; }
+  .empty p { font-size: 13.5px; line-height: 1.7; }
+
+  .post-card {
+    position: relative;
+    padding: 20px;
+    background: linear-gradient(160deg, rgba(255,255,255,.05), rgba(255,255,255,.015));
+    border: 1px solid var(--border-soft);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color .2s, transform .2s var(--ease), box-shadow .2s;
+  }
+  .post-card:hover {
+    border-color: var(--c-border, var(--border));
+    box-shadow: var(--shadow-sm);
+    transform: translateY(-2px);
+  }
+  .post-card::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    background: var(--c, var(--gold));
+  }
+  .post-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .post-badge {
+    font-size: 11px; font-weight: 800; letter-spacing: .04em;
+    padding: 4px 10px;
+    color: var(--c);
+    background: var(--c-bg);
+    border: 1px solid var(--c-border);
+    border-radius: 999px;
+  }
+  .post-author { font-size: 12.5px; font-weight: 700; color: var(--text-2); }
+  .post-time { font-size: 11.5px; color: var(--text-3); margin-left: auto; }
+  .post-title { font-size: 16.5px; font-weight: 800; line-height: 1.4; letter-spacing: -.01em; margin-bottom: 7px; }
+  .post-content {
+    font-size: 14px; line-height: 1.7; color: var(--text-2);
+    white-space: pre-wrap; word-break: break-word;
+  }
+  .post-del {
+    position: absolute; top: 14px; right: 14px;
+    width: 32px; height: 32px;
+    display: grid; place-items: center;
+    border-radius: 10px;
+    color: var(--text-3);
+    opacity: 0;
+    background: rgba(251,113,133,.08);
+    transition: opacity .2s, color .2s, background .2s;
+  }
+  .post-card:hover .post-del { opacity: 1; }
+  .post-del:hover { color: #fb7185; background: rgba(251,113,133,.16); }
+  .post-del svg { width: 16px; height: 16px; stroke: currentColor; }
+
+  .app-foot {
+    max-width: 880px; margin: 0 auto; padding: 0 16px 40px;
+    text-align: center;
+    font-size: 11.5px; color: var(--text-3);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .app-foot .dot { color: var(--gold); }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  .post-card { animation: fadeUp .4s var(--ease) both; }
+
+  /* ────────────────────────────── 반응형 ────────────────────────────── */
+  @media (max-width: 640px) {
+    .tabs-wrap { top: 66px; padding: 10px 10px; }
+    .tabs { gap: 5px; }
+    .tab { padding: 10px 2px 9px; border-radius: 12px; }
+    .tab .tab-name { font-size: 11px; }
+    .wf-row { flex-direction: column; gap: 10px; }
+    .wf-field + .wf-field { max-width: none; }
+    .cat-head h1 { font-size: 20px; }
+    .cat-count { display: none; }
+    .post-del { opacity: 1; }
+  }
+  @media (max-width: 380px) {
+    .app-brand .brand-text small { display: none; }
+    .tab .tab-name { font-size: 10.5px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ 로그인 화면 ═══════════ -->
+<div id="loginScreen" class="screen login-screen">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <!-- 메인 이미지 -->
+  <div class="hero">
+    <div class="hero-topline">PC 설치 팀</div>
+    <div class="hero-logo">
+      <svg viewBox="0 0 96 96" fill="none">
+        <defs>
+          <linearGradient id="lg" x1="0" y1="0" x2="96" y2="96">
+            <stop offset="0" stop-color="#f5d26b"/><stop offset=".5" stop-color="#d4af37"/><stop offset="1" stop-color="#a8812a"/>
+          </linearGradient>
+        </defs>
+        <rect x="6" y="10" width="84" height="60" rx="10" stroke="url(#lg)" stroke-width="3" fill="rgba(212,175,55,.06)"/>
+        <rect x="6" y="10" width="84" height="60" rx="10" stroke="url(#lg)" stroke-width="3" fill="none"/>
+        <path d="M16 26h34M16 38h24" stroke="url(#lg)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="58" cy="38" r="10" stroke="url(#lg)" stroke-width="3"/>
+        <path d="M34 70l5 12h18l5-12" stroke="url(#lg)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        <rect x="40" y="80" width="16" height="5" rx="2.5" fill="url(#lg)"/>
+      </svg>
+    </div>
+    <h1 class="hero-title">PC 설치팀 <span class="gold">공유방</span></h1>
+    <p class="hero-sub">우리 팀만의 이슈 · 정보 · 교육 · 전달사항 공간</p>
+    <div class="hero-meta">
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>
+        모바일 · PC 지원
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
+        팀 전용
+      </span>
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.35-7-11a7 7 0 1114 0c0 6.65-7 11-7 11z"/><path d="M9.5 9.5a2.5 2.5 0 015 0"/></svg>
+        보안 암호
+      </span>
+    </div>
+  </div>
+
+  <!-- 암호 카드 (메인 이미지 아래) -->
+  <form class="login-card" id="loginCard">
+    <div class="login-card-head">
+      <div class="lock-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 118 0v4"/></svg>
+      </div>
+      <div>
+        <h2>팀 공간 입장</h2>
+        <p>초기 암호로 입장한 뒤 원하는 게시판을 이용하세요</p>
+      </div>
+    </div>
+    <div class="pw-field">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 118 0v4"/></svg>
+      <input type="password" id="pwInput" placeholder="암호 입력" inputmode="numeric" autocomplete="off" maxlength="12">
+      <button type="button" class="pw-toggle" id="pwToggle" aria-label="암호 보기">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    </div>
+    <button type="submit" class="login-btn" id="loginBtn">입 장 하 기</button>
+    <div class="login-msg" id="loginMsg"></div>
+    <div class="login-hint">초기 암호 <b>7777</b></div>
+  </form>
+
+  <div class="login-foot">TEAM SPACE &nbsp;<span class="dot">◆</span>&nbsp; PC INSTALL DIVISION</div>
+</div>
+
+<!-- ═══════════ 앱 화면 ═══════════ -->
+<div id="appScreen" class="screen app-screen hidden">
+  <header class="app-header">
+    <div class="app-brand">
+      <div class="logo-mini">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round">
+          <rect x="2.5" y="3" width="19" height="13" rx="2" stroke="url(#lg2)"/>
+          <path d="M4 6h11M4 9h8" stroke="url(#lg2)"/>
+          <path d="M8.5 16l1.5 4h4l1.5-4M12 20v1.5" stroke="url(#lg2)" stroke-linecap="round"/>
+          <defs><linearGradient id="lg2" x1="0" y1="0" x2="24" y2="24"><stop offset="0" stop-color="#f5d26b"/><stop offset="1" stop-color="#a8812a"/></linearGradient></defs>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <strong>PC 설치팀 공유방</strong>
+        <small>팀 전용 협업 공간</small>
+      </div>
+    </div>
+    <button class="logout-btn setting-btn" id="settingsBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09a1.65 1.65 0 00-1-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09a1.65 1.65 0 001.51-1 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06a1.65 1.65 0 001.82.33h.01a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51h.01a1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82v.01a1.65 1.65 0 001.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      설정
+    </button>
+    <button class="logout-btn" id="logoutBtn">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+      나가기
+    </button>
+  </header>
+
+  <nav class="tabs-wrap">
+    <div class="tabs" id="tabs"></div>
+  </nav>
+
+  <main class="main">
+    <div class="cat-head" id="catHead">
+      <div class="cat-ico" id="catIco"></div>
+      <div class="cat-titles">
+        <h1 id="catTitle"></h1>
+        <p id="catDesc"></p>
+      </div>
+      <div class="cat-count" id="catCount"></div>
+    </div>
+
+    <button class="write-toggle" id="writeToggle">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      새 글 작성
+    </button>
+
+    <form class="write-form" id="writeForm">
+      <div class="wf-row">
+        <div class="wf-field">
+          <label>제목</label>
+          <input type="text" id="wfTitle" placeholder="제목을 입력하세요" maxlength="80">
+        </div>
+        <div class="wf-field">
+          <label>작성자</label>
+          <input type="text" id="wfAuthor" placeholder="이름" maxlength="20">
+        </div>
+      </div>
+      <textarea id="wfContent" placeholder="내용을 입력하세요" maxlength="2000"></textarea>
+      <div class="wf-actions">
+        <button type="submit" class="wf-submit" id="wfSubmit">등록하기</button>
+        <button type="button" class="wf-cancel" id="wfCancel">취소</button>
+      </div>
+      <div class="wf-msg" id="wfMsg"></div>
+    </form>
+
+    <div class="post-list" id="postList"></div>
+  </main>
+
+  <footer class="app-foot">
+    <span>TEAM SPACE <span class="dot">◆</span> PC INSTALL DIVISION</span>
+  </footer>
+</div>
+
+<!-- 설정 모달 -->
+<div id="settingsModal" class="modal-overlay hidden">
+  <div class="modal-box">
+    <div class="modal-head">
+      <div class="lock-ico">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 118 0v4"/></svg>
+      </div>
+      <div>
+        <h2>암호 변경</h2>
+        <p>현재 암호를 확인한 뒤 새 암호로 변경합니다</p>
+      </div>
+      <button type="button" class="modal-close" id="settingsClose" aria-label="닫기">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+      </button>
+    </div>
+    <form id="settingsForm">
+      <div class="pw-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 118 0v4"/></svg>
+        <input type="password" id="curPw" placeholder="현재 암호" inputmode="numeric" autocomplete="off" maxlength="12">
+      </div>
+      <div class="pw-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 118 0v4"/></svg>
+        <input type="password" id="newPw" placeholder="새 암호" inputmode="numeric" autocomplete="off" maxlength="12">
+      </div>
+      <div class="pw-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V7a4 4 0 118 0v4"/></svg>
+        <input type="password" id="newPw2" placeholder="새 암호 확인" inputmode="numeric" autocomplete="off" maxlength="12">
+      </div>
+      <button type="submit" class="login-btn" id="changeBtn">변 경 하 기</button>
+      <div class="login-msg" id="settingsMsg"></div>
+    </form>
+    <button type="button" class="modal-cancel" id="settingsCancel">취소</button>
+  </div>
+</div>
+
+<script type="module">
+/* ═══════════ Firebase 설정 ═══════════
+   아래 firebaseConfig 값을 Firebase 콘솔에서 발급받은 값으로 반드시 교체하세요.
+   (프로젝트 설정 > 일반 > 내 앱 > SDK 설정 및 구성 > 구성 에서 복사) */
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+import {
+  getFirestore, collection, doc, getDoc, setDoc,
+  addDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp
+} from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "YOUR_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  projectId: "YOUR_PROJECT_ID",
+  storageBucket: "YOUR_PROJECT_ID.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId: "YOUR_APP_ID"
+};
+
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const postsCol = collection(db, "posts");
+const authDocRef = doc(db, "settings", "auth");
+const DEFAULT_PASSWORD = "7777";
+
+const CATS = [
+  { key: '이슈', name: '이슈', desc: '현장에서 발생한 문제와 대응 내용', color: '#f87171', dark: '#b91c1c', bg: 'rgba(248,113,113,.1)', border: 'rgba(248,113,113,.35)', glow: 'rgba(248,113,113,.12)', ico: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>' },
+  { key: '정보', name: '정보', desc: '제품 · 장비 · 납품 관련 공유 정보', color: '#60a5fa', dark: '#1d4ed8', bg: 'rgba(96,165,250,.1)', border: 'rgba(96,165,250,.35)', glow: 'rgba(96,165,250,.12)', ico: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>' },
+  { key: '교육', name: '교육', desc: '설치 교육 자료와 강의 내용', color: '#34d399', dark: '#047857', bg: 'rgba(52,211,153,.1)', border: 'rgba(52,211,153,.35)', glow: 'rgba(52,211,153,.12)', ico: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 10v6"/></svg>' },
+  { key: '전달사항', name: '전달사항', desc: '팀 전체 공지와 지시 사항', color: '#fbbf24', dark: '#b45309', bg: 'rgba(251,191,36,.1)', border: 'rgba(251,191,36,.35)', glow: 'rgba(251,191,36,.12)', ico: '<svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l18-6v14L3 13v-2z"/><path d="M11.6 16.8a3 3 0 11-5.8-1.6"/></svg>' }
+];
+
+const state = { cat: CATS[0].key, posts: {}, authed: localStorage.getItem('team_authed') === 'true' };
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
+/* ───────────── 탭 렌더링 ───────────── */
+function renderTabs() {
+  const counts = {};
+  Object.values(state.posts).flat().forEach(p => { counts[p.category] = (counts[p.category] || 0) + 1; });
+  $('#tabs').innerHTML = CATS.map(c => `
+    <button class="tab ${state.cat === c.key ? 'active' : ''}" data-cat="${c.key}" style="--tc:${c.color}">
+      <span class="tab-ico">${c.ico}</span>
+      <span class="tab-name">${c.name}</span>
+      <span class="tab-badge ${counts[c.key] ? 'show' : ''}">${counts[c.key] || ''}</span>
+    </button>`).join('');
+  document.querySelectorAll('.tab').forEach(t =>
+    t.addEventListener('click', () => selectCat(t.dataset.cat)));
+}
+
+function selectCat(key) {
+  state.cat = key;
+  renderTabs();
+  renderCatHead();
+  renderPosts();
+}
+
+function renderCatHead() {
+  const c = CATS.find(x => x.key === state.cat);
+  const wrap = $('#catHead');
+  wrap.style.setProperty('--c', c.color);
+  wrap.style.setProperty('--c-dark', c.dark);
+  wrap.style.setProperty('--c-bg', c.bg);
+  wrap.style.setProperty('--c-border', c.border);
+  wrap.style.setProperty('--c-glow', c.glow);
+  $('#catIco').innerHTML = c.ico;
+  $('#catTitle').textContent = c.name;
+  $('#catDesc').textContent = c.desc;
+  $('#catCount').innerHTML = `게시글 <b>${(state.posts[c.key] || []).length}건</b>`;
+  const wf = $('#writeForm');
+  wf.style.setProperty('--c', c.color);
+  wf.style.setProperty('--c-dark', c.dark);
+  wf.style.setProperty('--c-bg', c.bg);
+  wf.style.setProperty('--c-border', c.border);
+  wf.style.setProperty('--c-glow', c.glow);
+  const wt = $('#writeToggle');
+  wt.style.setProperty('--c', c.color);
+  wt.style.setProperty('--c-bg', c.bg);
+  wt.style.setProperty('--c-border', c.border);
+  wt.style.setProperty('--c-glow', c.glow);
+  const list = $('#postList');
+  list.style.setProperty('--c', c.color);
+  list.style.setProperty('--c-bg', c.bg);
+  list.style.setProperty('--c-border', c.border);
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - ts;
+  if (diff < 60000) return '방금 전';
+  if (diff < 3600000) return `${Math.floor(diff / 60000)}분 전`;
+  if (diff < 86400000) return `${Math.floor(diff / 3600000)}시간 전`;
+  const d = new Date(ts);
+  return `${d.getMonth() + 1}월 ${d.getDate()}일`;
+}
+
+/* ───────────── 글 목록 ───────────── */
+function renderPosts() {
+  const c = CATS.find(x => x.key === state.cat);
+  const posts = state.posts[c.key] || [];
+  const list = $('#postList');
+  if (!posts.length) {
+    list.innerHTML = `
+      <div class="empty">
+        ${c.ico}
+        <p>아직 등록된 게시글이 없습니다.<br>첫 번째 글을 작성해 보세요.</p>
+      </div>`;
+    return;
+  }
+  list.innerHTML = posts.map(p => `
+    <article class="post-card" style="--c:${c.color};--c-bg:${c.bg};--c-border:${c.border}">
+      <div class="post-head">
+        <span class="post-badge">${esc(p.category)}</span>
+        <span class="post-author">${esc(p.author)}</span>
+        <span class="post-time">${timeAgo(p.created_at)}</span>
+      </div>
+      <h3 class="post-title">${esc(p.title)}</h3>
+      <p class="post-content">${esc(p.content)}</p>
+      <button class="post-del" data-id="${esc(p.id)}" aria-label="삭제">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 012-2h4a2 2 0 012 2v2"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg>
+      </button>
+    </article>`).join('');
+  list.querySelectorAll('.post-del').forEach(b =>
+    b.addEventListener('click', () => deletePost(b.dataset.id)));
+}
+
+/* ───────────── Firestore 데이터 연동 ───────────── */
+let unsubPosts = null;
+
+function startPostsListener() {
+  if (unsubPosts) return;
+  const q = query(postsCol, orderBy('created_at', 'desc'));
+  unsubPosts = onSnapshot(q, snap => {
+    const grouped = {};
+    CATS.forEach(c => { grouped[c.key] = []; });
+    snap.forEach(d => {
+      const p = { id: d.id, ...d.data() };
+      const ts = p.created_at && p.created_at.toMillis ? p.created_at.toMillis() : (p.created_at || Date.now());
+      p.created_at = ts;
+      if (!grouped[p.category]) grouped[p.category] = [];
+      grouped[p.category].push(p);
+    });
+    state.posts = grouped;
+    renderTabs();
+    renderCatHead();
+    renderPosts();
+  }, err => {
+    console.error(err);
+  });
+}
+
+function stopPostsListener() {
+  if (unsubPosts) { unsubPosts(); unsubPosts = null; }
+}
+
+async function loadPosts() {
+  startPostsListener();
+}
+
+async function deletePost(id) {
+  if (!confirm('이 게시글을 삭제할까요?')) return;
+  try {
+    await deleteDoc(doc(db, 'posts', id));
+  } catch (err) {
+    alert('삭제 실패: ' + err.message);
+  }
+}
+
+/* ───────────── 로그인 ───────────── */
+function showScreen(name) {
+  $('#loginScreen').classList.toggle('hidden', name !== 'login');
+  $('#appScreen').classList.toggle('hidden', name !== 'app');
+}
+
+async function tryLogin() {
+  const btn = $('#loginBtn');
+  const msg = $('#loginMsg');
+  const card = $('#loginCard');
+  const pw = $('#pwInput').value.trim();
+  msg.textContent = '';
+  if (!pw) {
+    msg.textContent = '암호를 입력해주세요.';
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = '확인 중...';
+  let ok = false;
+  try {
+    const snap = await getDoc(authDocRef);
+    const currentPw = snap.exists() ? snap.data().password : DEFAULT_PASSWORD;
+    if (!snap.exists()) {
+      // 최초 실행: 기본 암호로 설정 문서를 생성
+      await setDoc(authDocRef, { password: DEFAULT_PASSWORD });
+    }
+    ok = pw === currentPw;
+  } catch (err) {
+    msg.textContent = '연결 오류: ' + err.message;
+    btn.disabled = false;
+    btn.textContent = '입 장 하 기';
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = '입 장 하 기';
+  if (ok) {
+    state.authed = true;
+    localStorage.setItem('team_authed', 'true');
+    enterApp();
+  } else {
+    msg.textContent = '암호가 올바르지 않습니다.';
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    $('#pwInput').value = '';
+    $('#pwInput').focus();
+  }
+}
+
+async function enterApp() {
+  showScreen('app');
+  await loadPosts();
+}
+
+/* ───────────── 설정(암호 변경) ───────────── */
+function openSettings() {
+  const msg = $('#settingsMsg');
+  msg.style.color = '';
+  msg.textContent = '';
+  $('#curPw').value = '';
+  $('#newPw').value = '';
+  $('#newPw2').value = '';
+  $('#settingsModal').classList.remove('hidden');
+  $('#curPw').focus();
+}
+
+function closeSettings() {
+  $('#settingsModal').classList.add('hidden');
+}
+
+async function changePassword(e) {
+  e.preventDefault();
+  const msg = $('#settingsMsg');
+  msg.style.color = '';
+  msg.textContent = '';
+  const cur = $('#curPw').value.trim();
+  const nw = $('#newPw').value.trim();
+  const nw2 = $('#newPw2').value.trim();
+  if (!cur || !nw) {
+    msg.textContent = '현재 암호와 새 암호를 모두 입력해주세요.';
+    return;
+  }
+  if (nw !== nw2) {
+    msg.textContent = '새 암호 확인이 일치하지 않습니다.';
+    return;
+  }
+  const btn = $('#changeBtn');
+  btn.disabled = true;
+  btn.textContent = '변경 중...';
+  try {
+    const snap = await getDoc(authDocRef);
+    const currentPw = snap.exists() ? snap.data().password : DEFAULT_PASSWORD;
+    if (cur !== currentPw) {
+      msg.textContent = '현재 암호가 올바르지 않습니다.';
+      btn.disabled = false;
+      btn.textContent = '변 경 하 기';
+      return;
+    }
+    await setDoc(authDocRef, { password: nw });
+  } catch (err) {
+    msg.textContent = '변경 실패: ' + err.message;
+    btn.disabled = false;
+    btn.textContent = '변 경 하 기';
+    return;
+  }
+  btn.disabled = false;
+  btn.textContent = '변 경 하 기';
+  msg.style.color = '#34d399';
+  msg.textContent = '암호가 변경되었습니다.';
+  $('#curPw').value = '';
+  $('#newPw').value = '';
+  $('#newPw2').value = '';
+  setTimeout(closeSettings, 1200);
+}
+
+/* ───────────── 글 작성 ───────────── */
+function toggleWrite(force) {
+  const f = $('#writeForm');
+  const open = force !== undefined ? force : !f.classList.contains('open');
+  f.classList.toggle('open', open);
+  $('#writeToggle').classList.toggle('open', open);
+  $('#wfMsg').textContent = '';
+  if (open) $('#wfTitle').focus();
+}
+
+async function submitPost(e) {
+  e.preventDefault();
+  const msg = $('#wfMsg');
+  msg.textContent = '';
+  const title = $('#wfTitle').value.trim();
+  const content = $('#wfContent').value.trim();
+  const author = $('#wfAuthor').value.trim();
+  if (!title || !content) {
+    msg.textContent = '제목과 내용을 모두 입력해주세요.';
+    return;
+  }
+  $('#wfSubmit').disabled = true;
+  try {
+    await addDoc(postsCol, {
+      category: state.cat,
+      title,
+      content,
+      author: author || '익명',
+      created_at: serverTimestamp(),
+    });
+  } catch (err) {
+    $('#wfSubmit').disabled = false;
+    msg.textContent = '등록 실패: ' + err.message;
+    return;
+  }
+  $('#wfSubmit').disabled = false;
+  $('#writeForm').reset();
+  toggleWrite(false);
+}
+
+/* ───────────── 이벤트 바인딩 ───────────── */
+$('#loginCard').addEventListener('submit', e => { e.preventDefault(); tryLogin(); });
+$('#pwToggle').addEventListener('click', () => {
+  const i = $('#pwInput');
+  i.type = i.type === 'password' ? 'text' : 'password';
+});
+$('#logoutBtn').addEventListener('click', () => {
+  state.authed = false;
+  localStorage.removeItem('team_authed');
+  stopPostsListener();
+  showScreen('login');
+  $('#loginMsg').textContent = '';
+  $('#pwInput').value = '';
+});
+$('#settingsBtn').addEventListener('click', openSettings);
+$('#settingsClose').addEventListener('click', closeSettings);
+$('#settingsCancel').addEventListener('click', closeSettings);
+$('#settingsForm').addEventListener('submit', changePassword);
+$('#settingsModal').addEventListener('click', e => { if (e.target === $('#settingsModal')) closeSettings(); });
+$('#writeToggle').addEventListener('click', () => toggleWrite());
+$('#wfCancel').addEventListener('click', () => { toggleWrite(false); $('#writeForm').reset(); });
+$('#writeForm').addEventListener('submit', submitPost);
+$('#pwInput').addEventListener('input', () => { $('#loginMsg').textContent = ''; });
+
+/* ───────────── 시작 ───────────── */
+(function init() {
+  if (state.authed) {
+    enterApp();
+  } else {
+    showScreen('login');
+    $('#pwInput').focus();
+  }
+})();
+</script>
+</body>
+</html>
